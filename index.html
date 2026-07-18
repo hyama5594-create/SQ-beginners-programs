@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#D7263D">
+<title>SQ Beginner's | トレーニングアプリ</title>
+<style>
+:root{
+  --red:#D7263D; --red-dark:#A81B2C; --red-pale:#FDECEE;
+  --ink:#1B1B1F; --sub:#6B7280; --paper:#FFFFFF; --bg:#F6F6F8;
+  --line:#E7E7EC; --green:#159A54; --green-pale:#E6F7EE;
+  --blue:#2563EB; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  padding-bottom:140px;
+}
+.num{font-variant-numeric:tabular-nums;}
+
+/* ===== Header ===== */
+header{
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
+  color:#fff; padding:14px 16px 12px; position:sticky; top:0; z-index:30;
+  box-shadow:0 2px 10px rgba(215,38,61,.25);
+}
+header h1{margin:0; font-size:17px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; gap:8px;}
+header h1 .tag{font-size:10px; font-weight:700; background:rgba(255,255,255,.2); padding:2px 8px; border-radius:99px; letter-spacing:.08em;}
+.rm-strip{display:flex; gap:8px; margin-top:8px;}
+.rm-chip{flex:1; background:rgba(255,255,255,.14); border-radius:10px; padding:5px 8px; text-align:center;}
+.rm-chip .l{font-size:9px; font-weight:700; letter-spacing:.12em; opacity:.85;}
+.rm-chip .v{font-size:15px; font-weight:800;}
+.rm-chip .v small{font-size:10px; font-weight:600; opacity:.8;}
+
+/* ===== Week selector ===== */
+.week-scroll{display:flex; gap:8px; overflow-x:auto; padding:12px 16px 4px; scrollbar-width:none;}
+.week-scroll::-webkit-scrollbar{display:none;}
+.wchip{
+  flex:0 0 auto; min-width:58px; text-align:center; padding:8px 10px;
+  background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
+  font-weight:800; font-size:13px; color:var(--sub); position:relative; cursor:pointer;
+}
+.wchip .dl{display:block; font-size:8px; font-weight:700; color:var(--blue); letter-spacing:.05em;}
+.wchip.active{background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 3px 10px rgba(215,38,61,.35);}
+.wchip.active .dl{color:#fff; opacity:.9;}
+.wchip .done-dot{position:absolute; top:-4px; right:-4px; width:14px; height:14px; border-radius:50%; background:var(--green); color:#fff; font-size:9px; line-height:14px; font-weight:800;}
+
+/* ===== Day tabs ===== */
+.day-tabs{display:flex; gap:8px; padding:10px 16px 6px;}
+.dtab{
+  flex:1; text-align:center; padding:9px 4px; border-radius:12px; font-weight:800; font-size:13px;
+  background:var(--paper); border:1.5px solid var(--line); color:var(--sub); cursor:pointer; position:relative;
+}
+.dtab.active{border-color:var(--red); color:var(--red); background:var(--red-pale);}
+.dtab .chk{color:var(--green); font-size:11px; margin-left:2px;}
+
+/* ===== Cards ===== */
+.wrap{padding:8px 14px 0;}
+.section-label{font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--sub); margin:14px 4px 8px;}
+.card{
+  background:var(--paper); border-radius:var(--radius); border:1px solid var(--line);
+  margin-bottom:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.04);
+}
+.card.completed{border-color:var(--green);}
+.card-head{padding:12px 14px 8px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start;}
+.ex-name{font-size:16px; font-weight:800;}
+.ex-detail{font-size:12px; color:var(--sub); margin-top:1px;}
+.ex-memo{font-size:11.5px; color:var(--red-dark); background:var(--red-pale); border-radius:8px; padding:5px 9px; margin:4px 14px 10px; font-weight:600;}
+.target{
+  text-align:right; flex:0 0 auto;
+}
+.target .rs{font-size:17px; font-weight:800;}
+.target .rs small{font-size:11px; font-weight:700; color:var(--sub);}
+.badge{display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; margin-top:2px;}
+.badge.pct{background:var(--red); color:#fff;}
+.badge.rpe{background:#fff; color:var(--red); border:1.5px solid var(--red);}
+.badge.free{background:#EEF2FF; color:var(--blue);}
+.tkg{font-size:12px; font-weight:800; color:var(--ink); margin-top:2px;}
+.tkg small{font-weight:600; color:var(--sub);}
+
+/* set rows */
+.sets{padding:0 10px 10px;}
+.set-row{
+  display:grid; grid-template-columns:34px 1fr 1fr 1fr 44px; gap:6px; align-items:center;
+  padding:5px 0;
+}
+.set-row .sn{font-size:12px; font-weight:800; color:var(--sub); text-align:center;}
+.set-row input{
+  width:100%; padding:8px 4px; font-size:15px; font-weight:700; text-align:center;
+  border:1.5px solid var(--line); border-radius:10px; background:#FAFAFB; color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.set-row input:focus{outline:none; border-color:var(--red); background:#fff;}
+.set-row input::placeholder{color:#C4C6CE; font-weight:600;}
+.setchk{
+  width:44px; height:38px; border-radius:10px; border:1.5px solid var(--line); background:#fff;
+  font-size:17px; color:#C4C6CE; font-weight:800; cursor:pointer;
+}
+.setchk.on{background:var(--green); border-color:var(--green); color:#fff;}
+.sets-header{display:grid; grid-template-columns:34px 1fr 1fr 1fr 44px; gap:6px; padding:2px 0 4px;}
+.sets-header span{font-size:9.5px; font-weight:800; letter-spacing:.06em; color:var(--sub); text-align:center;}
+.e1rm-line{padding:7px 14px 10px; font-size:12px; font-weight:700; color:var(--sub); border-top:1px dashed var(--line);}
+.e1rm-line b{color:var(--red); font-size:14px;}
+
+/* warmup simple */
+.wu-row{display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:1px solid var(--line);}
+.wu-row:last-child{border-bottom:none;}
+.wu-info .n{font-weight:800; font-size:14.5px;}
+.wu-info .m{font-size:11.5px; color:var(--sub);}
+.wu-rs{font-weight:800; font-size:14px; color:var(--red); flex:0 0 auto; margin-left:10px;}
+
+/* ===== Timer bar ===== */
+.timerbar{
+  position:fixed; left:0; right:0; bottom:58px; z-index:40;
+  background:var(--ink); color:#fff; padding:8px 12px;
+  display:flex; align-items:center; gap:8px;
+  box-shadow:0 -4px 16px rgba(0,0,0,.18);
+}
+.timer-display{font-size:26px; font-weight:800; min-width:88px; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:.02em;}
+.timer-display.running{color:#FF6B7E;}
+.tbtns{display:flex; gap:6px; flex:1; overflow-x:auto; scrollbar-width:none;}
+.tbtns::-webkit-scrollbar{display:none;}
+.tbtn{
+  flex:0 0 auto; padding:7px 11px; border-radius:99px; border:1.5px solid rgba(255,255,255,.3);
+  background:transparent; color:#fff; font-size:12px; font-weight:800; cursor:pointer;
+}
+.tbtn.main{background:var(--red); border-color:var(--red);}
+.tbtn:active{transform:scale(.95);}
+
+/* ===== Bottom nav ===== */
+nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex;
+  background:var(--paper); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  flex:1; padding:9px 0 8px; background:none; border:none; font-size:10.5px; font-weight:800;
+  color:var(--sub); cursor:pointer; font-family:inherit;
+}
+nav button .ico{display:block; font-size:19px; margin-bottom:1px;}
+nav button.active{color:var(--red);}
+
+/* ===== History / Settings ===== */
+.panel{padding:14px;}
+.hist-chart-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:14px;}
+.hist-chart-card h3{margin:0 0 8px; font-size:14px; font-weight:800;}
+.legend{display:flex; gap:14px; font-size:11px; font-weight:700; color:var(--sub); margin-top:6px;}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px;}
+.hist-day{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:10px; overflow:hidden;}
+.hist-day-head{padding:10px 14px; display:flex; justify-content:space-between; align-items:center; background:#FAFAFB; border-bottom:1px solid var(--line);}
+.hist-day-head .d{font-weight:800; font-size:13.5px;}
+.hist-day-head .wk{font-size:11px; font-weight:800; color:#fff; background:var(--red); padding:2px 9px; border-radius:99px;}
+.hist-ex{padding:8px 14px; border-bottom:1px solid var(--line); font-size:13px;}
+.hist-ex:last-child{border-bottom:none;}
+.hist-ex .n{font-weight:800;}
+.hist-ex .s{color:var(--sub); font-size:12px; font-weight:600;}
+.hist-ex .e{color:var(--red); font-weight:800; font-size:12px;}
+.empty{color:var(--sub); text-align:center; padding:36px 20px; font-weight:600; font-size:13.5px;}
+
+.set-group{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:14px; overflow:hidden;}
+.set-group h3{margin:0; padding:12px 14px 4px; font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--sub);}
+.set-item{display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:1px solid var(--line); gap:10px;}
+.set-item:last-child{border-bottom:none;}
+.set-item label{font-weight:700; font-size:14px;}
+.set-item .hint{display:block; font-size:11px; color:var(--sub); font-weight:600;}
+.set-item input[type=number]{
+  width:84px; padding:8px; text-align:center; font-size:15px; font-weight:800;
+  border:1.5px solid var(--line); border-radius:10px;
+}
+.set-item input[type=number]:focus{outline:none; border-color:var(--red);}
+.toggle{position:relative; width:48px; height:28px; flex:0 0 auto;}
+.toggle input{opacity:0; width:0; height:0;}
+.toggle .tr{position:absolute; inset:0; background:#D7D8DE; border-radius:99px; transition:.15s; cursor:pointer;}
+.toggle .tr::before{content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.15s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle input:checked + .tr{background:var(--green);}
+.toggle input:checked + .tr::before{left:23px;}
+.danger-btn{
+  width:100%; padding:13px; border-radius:12px; border:1.5px solid var(--red); color:var(--red);
+  background:#fff; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit;
+}
+.view{display:none;}
+.view.active{display:block;}
+.deload-band{
+  margin:4px 16px 0; background:#EFF4FF; color:var(--blue); border:1px solid #D6E2FF;
+  border-radius:10px; padding:7px 12px; font-size:12px; font-weight:800; text-align:center;
+}
+.toast{
+  position:fixed; left:50%; bottom:150px; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; font-weight:700;
+  opacity:0; pointer-events:none; transition:.25s; z-index:99; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SQ Beginner's <span class="tag">BIG3 12週プログラム</span></h1>
+  <div class="rm-strip">
+    <div class="rm-chip"><div class="l">SQUAT</div><div class="v num" id="rmSQ">80<small>kg</small></div></div>
+    <div class="rm-chip"><div class="l">BENCH</div><div class="v num" id="rmBP">70<small>kg</small></div></div>
+    <div class="rm-chip"><div class="l">DEADLIFT</div><div class="v num" id="rmDL">120<small>kg</small></div></div>
+  </div>
+</header>
+
+<!-- ===== メニュービュー ===== -->
+<div id="viewMenu" class="view active">
+  <div class="week-scroll" id="weekScroll"></div>
+  <div id="deloadBand" class="deload-band" style="display:none">🔵 DELOAD WEEK — 疲労を抜く週。無理に重量を追わない</div>
+  <div class="day-tabs" id="dayTabs"></div>
+  <div class="wrap" id="menuBody"></div>
+</div>
+
+<!-- ===== 履歴ビュー ===== -->
+<div id="viewHist" class="view"><div class="panel" id="histBody"></div></div>
+
+<!-- ===== 設定ビュー ===== -->
+<div id="viewSet" class="view">
+  <div class="panel">
+    <div class="set-group">
+      <h3>1RM 設定(%計算の基準)</h3>
+      <div class="set-item"><label>スクワット <span class="hint">SQUAT 1RM</span></label><input type="number" id="inRmSQ" step="2.5" inputmode="decimal"></div>
+      <div class="set-item"><label>ベンチプレス <span class="hint">BENCH PRESS 1RM</span></label><input type="number" id="inRmBP" step="2.5" inputmode="decimal"></div>
+      <div class="set-item"><label>デッドリフト <span class="hint">DEAD LIFT 1RM</span></label><input type="number" id="inRmDL" step="2.5" inputmode="decimal"></div>
+    </div>
+    <div class="set-group">
+      <h3>タイマー</h3>
+      <div class="set-item"><label>デフォルト休憩時間 <span class="hint">秒</span></label><input type="number" id="inRest" step="30" inputmode="numeric"></div>
+      <div class="set-item"><label>セット完了で自動スタート <span class="hint">チェックを押すと休憩タイマー開始</span></label>
+        <span class="toggle"><input type="checkbox" id="inAuto"><span class="tr" onclick="document.getElementById('inAuto').click()"></span></span>
+      </div>
+    </div>
+    <button class="danger-btn" id="btnReset">記録データを全て削除</button>
+    <p style="font-size:11px; color:var(--sub); text-align:center; margin-top:10px;">データはこのスマホのブラウザ内(localStorage)にのみ保存されます</p>
+  </div>
+</div>
+
+<!-- ===== タイマーバー ===== -->
+<div class="timerbar">
+  <div class="timer-display num" id="timerDisp">--:--</div>
+  <div class="tbtns">
+    <button class="tbtn main" id="tStart">▶ 休憩</button>
+    <button class="tbtn" data-sec="60">1:00</button>
+    <button class="tbtn" data-sec="90">1:30</button>
+    <button class="tbtn" data-sec="120">2:00</button>
+    <button class="tbtn" data-sec="180">3:00</button>
+    <button class="tbtn" data-sec="300">5:00</button>
+    <button class="tbtn" id="tStop">✕</button>
+  </div>
+</div>
+
+<nav>
+  <button class="active" data-view="Menu"><span class="ico">🏋️</span>メニュー</button>
+  <button data-view="Hist"><span class="ico">📈</span>履歴</button>
+  <button data-view="Set"><span class="ico">⚙️</span>設定</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= RPEチャート(e1RM計算用) ================= */
+const RPE_CHART={
+"10":[1,.95,.922,.892,.863,.837,.811,.786,.762,.739,.707,.68,.653,.626,.599],
+"9.5":[.978,.939,.907,.878,.85,.824,.799,.774,.751,.723,.694,.667,.6395,.6125,.5855],
+"9":[.955,.922,.892,.863,.837,.811,.786,.762,.739,.707,.68,.653,.626,.599,.572],
+"8.5":[.939,.907,.878,.85,.824,.799,.774,.751,.723,.694,.667,.64,.6125,.5855,.5585],
+"8":[.922,.892,.863,.837,.811,.786,.762,.739,.707,.68,.653,.626,.599,.572,.545],
+"7.5":[.907,.878,.85,.824,.799,.774,.751,.723,.694,.667,.64,.613,.5855,.5585,.5315],
+"7":[.892,.863,.837,.811,.786,.762,.739,.707,.68,.653,.626,.599,.572,.545,.518],
+"6.5":[.878,.85,.824,.799,.774,.751,.723,.694,.667,.64,.613,.586,.5585,.5315,.5045],
+"6":[.863,.837,.811,.786,.762,.739,.707,.68,.653,.626,.599,.574,.545,.518,.491],
+"5.5":[.85,.824,.7985,.774,.7505,.723,.6935,.6665,.6395,.6125,.5855,.5585,.5315,.5045,.4775],
+"5":[.837,.811,.786,.762,.739,.707,.68,.653,.626,.599,.572,.545,.518,.491,.464]};
+
+/* ================= プログラムデータ(スプレッドシートより) ================= */
+const WARMUP=[
+{n:"ルーマニアンデッド",s:2,r:10,m:"バーもしくはごく軽いダンベル"},
+{n:"ラットプルもしくはアシスト懸垂",s:2,r:10,m:"肩甲骨意識のため軽いので"},
+{n:"ブルガリアンスクワット",s:2,r:10,m:"自重"}];
+
+/* lift: SQ/BP/DL = メイン種目としてe1RM履歴を追跡。pct=%1RM(小数), rpe=目標RPE, kg=シート記載の目安重量 */
+const PROGRAM=[
+{id:"W1",label:"W1",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.75,kg:60,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:3,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.75,kg:52.5,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:3,rpe:8},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:3,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:3,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"マックス触る",r:1,s:1,rpe:10,kg:70,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:5,rpe:9},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:3,rpe:7}],
+ [{n:"デッドリフト",d:"",r:5,s:3,pct:.75,kg:90,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:8},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:4,rpe:9},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:8},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:10,s:3,rpe:8}]]},
+{id:"W2",label:"W2",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.775,kg:62.5,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:3,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.775,kg:55,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:3,rpe:8},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:3,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:3,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"マックス触る",r:1,s:1,rpe:10,kg:70,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:5,rpe:9},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:3,rpe:7}],
+ [{n:"デッドリフト",d:"",r:5,s:3,pct:.775,kg:92.5,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:8},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:4,rpe:9},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:8},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:10,s:3,rpe:8}]]},
+{id:"W3",label:"W3",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.8,kg:65,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:3,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.8,kg:55,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:3,rpe:8},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:3,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:3,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"マックス触る",r:1,s:1,rpe:10,kg:70,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:5,rpe:9},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:3,rpe:7}],
+ [{n:"デッドリフト",d:"",r:5,s:3,pct:.8,kg:95,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:8},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:4,rpe:9},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:8},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:10,s:3,rpe:8}]]},
+{id:"W4",label:"W4",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.8,kg:65,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:3,rpe:6},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.8,kg:55,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:3,rpe:8},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:2,rpe:6}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:2,rpe:7,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"マックス触る",r:1,s:1,rpe:10,kg:70,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:3,rpe:8},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:2,rpe:6}],
+ [{n:"デッドリフト",d:"",r:5,s:3,pct:.8,kg:95,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:4,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:10,s:3,rpe:8}]]},
+{id:"W5",label:"W5",deload:true,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,rpe:7,kg:72.5,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:1,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,rpe:8,kg:57.5,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:2,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:1,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:1,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"マックス触る",r:1,s:1,rpe:8,kg:65,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:2,rpe:7},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:1,rpe:7}],
+ [{n:"デッドリフト",d:"",r:3,s:1,rpe:6,kg:97.5,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:3,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:3,rpe:7}]]},
+{id:"W6",label:"W6",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.825,kg:65,lift:"SQ",m:"RPEをここに記入"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:1,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.825,kg:57.5,lift:"BP",m:"RPEをここに記入"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:2,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:1,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:1,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:1,s:1,rpe:9,kg:67.5,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:3,rpe:7},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:1,rpe:7}],
+ [{n:"デッドリフト",d:"",r:5,s:1,pct:.825,kg:100,lift:"DL",m:"RPEをここに記入"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:3,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:3,rpe:7}]]},
+{id:"W7",label:"W7",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:1,pct:.85,kg:67.5,lift:"SQ",m:"RPEをここに記入"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:1,rpe:7},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:5,s:1,pct:.85,kg:60,lift:"BP",m:"RPEをここに記入"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:2,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:1,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:1,rpe:8,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:1,s:1,rpe:9,kg:67.5,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:3,rpe:7},
+  {n:"ブルガリアンスクワット",d:"",r:8,s:1,rpe:7}],
+ [{n:"デッドリフト",d:"",r:5,s:1,pct:.85,kg:102.5,lift:"DL",m:"RPEをここに記入"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:3,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:3,rpe:7}]]},
+{id:"W8",label:"W8",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:5,s:3,rpe:8.5,kg:70,lift:"SQ"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:5,s:1,rpe:6},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:3,s:3,rpe:8.5,kg:62.5,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:5,s:2,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:1,rpe:7}],
+ [{n:"フロントスクワット",d:"前でホールド",r:1,s:2,rpe:6,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:1,s:1,rpe:9,kg:67.5,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:2,rpe:7}],
+ [{n:"デッドリフト",d:"",r:3,s:1,rpe:8.5,kg:105,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:3,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:3,rpe:7}]]},
+{id:"W9",label:"W9",deload:true,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:3,s:1,rpe:6,kg:65,lift:"SQ"},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:3,s:3,rpe:8.5,kg:62.5,lift:"BP"}],
+ [{n:"フロントスクワット",d:"前でホールド",r:1,s:2,rpe:6,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:1,s:1,rpe:8,kg:65,lift:"BP"}],
+ [{n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:2,rpe:6},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:12,s:2,rpe:6},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:8,s:2,rpe:6}]]},
+{id:"W10",label:"W10",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:1,s:3,rpe:7,kg:72.5,lift:"SQ",m:"スクワットマックスの93%以上でやるのが理想"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:3,s:3,rpe:6},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:1,s:3,rpe:8.5,kg:65,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:3,s:4,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:3,rpe:6}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:3,rpe:6,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:3,s:3,rpe:8,kg:60,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:2,rpe:7}],
+ [{n:"デッドリフト",d:"",r:1,s:3,rpe:6,kg:102.5,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:3,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:3,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:3,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:3,rpe:7}]]},
+{id:"W11",label:"W11",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:1,s:3,rpe:8,kg:75,lift:"SQ",m:"スクワットマックスの93%以上でやるのが理想"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:3,s:3,rpe:6},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:1,s:3,rpe:9,kg:67.5,lift:"BP"},
+  {n:"ケツあげベンチ",d:"軽くお尻をあげる",r:3,s:4,rpe:7},
+  {n:"ルーマニアンデッドリフト",d:"",r:8,s:3,rpe:6}],
+ [{n:"フロントスクワット",d:"前でホールド",r:3,s:2,rpe:6,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:3,s:3,rpe:8,kg:60,lift:"BP"},
+  {n:"足上げベンチプレス",d:"足を上げてのベンチプレス",r:5,s:2,rpe:7}],
+ [{n:"デッドリフト",d:"",r:1,s:3,rpe:6,kg:102.5,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:2,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:2,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:2,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:2,rpe:7}]]},
+{id:"W12",label:"W12",deload:false,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:1,s:2,rpe:6,kg:70,lift:"SQ",m:"スクワットマックスの93%以上でやるのが理想"},
+  {n:"ポーズスクワット",d:"ボトムで1秒止める",r:3,s:3,rpe:6},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:1,s:2,rpe:8,kg:65,lift:"BP"}],
+ [{n:"デッドリフト",d:"",r:1,s:1,rpe:5,kg:100,lift:"DL"},
+  {n:"ベンチプレス",d:"フォーム確認",r:3,s:3,free:true,m:"バーのみ",lift:"BP"}],
+ [{n:"デッドリフト",d:"",r:1,s:3,rpe:6,kg:102.5,lift:"DL"},
+  {n:"テンポベンチプレス",d:"3秒で降ろして1秒止めて3秒であげる",r:3,s:2,rpe:7},
+  {n:"懸垂",d:"自重がきつければバンドアシスト",r:5,s:2,rpe:7},
+  {n:"インバーテッドロウ",d:"斜め懸垂",r:8,s:2,rpe:7},
+  {n:"オーバーヘッドプレス",d:"バーベルで",r:5,s:2,rpe:7}]]},
+{id:"MAX",label:"MAX",deload:false,max:true,days:[
+ [{n:"スクワット",d:"通常のスクワット",r:3,s:1,rpe:6,kg:65,lift:"SQ"},
+  {n:"ベンチプレス",d:"通常のベンチプレス",r:3,s:3,rpe:8.5,kg:62.5,lift:"BP"}],
+ [{n:"フロントスクワット",d:"前でホールド",r:1,s:2,rpe:6,m:"難しいのでできなければ軽いのから"},
+  {n:"ベンチプレス",d:"",r:1,s:1,rpe:8,kg:65,lift:"BP"}],
+ [{n:"スクワット",d:"MAX測定",r:1,s:3,free:true,lift:"SQ",m:"重量・レップ・RPEを記録"},
+  {n:"ベンチプレス",d:"MAX測定",r:1,s:3,free:true,lift:"BP",m:"重量・レップ・RPEを記録"},
+  {n:"デッドリフト",d:"MAX測定",r:1,s:3,free:true,lift:"DL",m:"重量・レップ・RPEを記録"}]]}
+];
+
+/* ================= 状態管理 ================= */
+const LS_SET="kintore.settings", LS_LOG="kintore.logs", LS_POS="kintore.pos";
+let settings=loadJSON(LS_SET,{rm:{SQ:80,BP:70,DL:120},restSec:120,autoTimer:true});
+let logs=loadJSON(LS_LOG,{});
+let pos=loadJSON(LS_POS,{w:0,d:0});
+function loadJSON(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("保存に失敗しました");}}
+
+/* ================= ユーティリティ ================= */
+function round25(x){return Math.round(x/2.5)*2.5;}
+function fmtKg(x){return (x%1===0)?x.toFixed(0):x.toFixed(1).replace(/\.0$/,"");}
+function calcE1RM(w,r,rpe){
+  if(!w||!r||r<1)return null;
+  const key=(rpe&&RPE_CHART[String(rpe)])?String(rpe):"10";
+  const row=RPE_CHART[key]; if(r>15)return null;
+  return Math.round(w/row[r-1]*10)/10;
+}
+function targetKg(ex){
+  if(ex.pct&&ex.lift)return round25(ex.pct*settings.rm[ex.lift]);
+  if(ex.pct)return ex.kg||null;
+  return ex.kg||null;
+}
+function logKey(){return PROGRAM[pos.w].id+"|D"+(pos.d+1);}
+function getDayLog(w,d){return logs[PROGRAM[w].id+"|D"+(d+1)]||null;}
+function ensureDayLog(){
+  const k=logKey();
+  if(!logs[k])logs[k]={date:null,ex:{}};
+  return logs[k];
+}
+function dayComplete(w,d){
+  const l=getDayLog(w,d); if(!l)return false;
+  const exs=PROGRAM[w].days[d];
+  return exs.every((ex,i)=>{
+    const el=l.ex[i]; if(!el)return false;
+    return el.sets.filter(s=>s&&s.done).length>=ex.s;
+  });
+}
+function weekComplete(w){return PROGRAM[w].days.every((_,d)=>dayComplete(w,d));}
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._to); t._to=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+/* ================= メニュー描画 ================= */
+function renderHeader(){
+  document.getElementById("rmSQ").innerHTML=fmtKg(settings.rm.SQ)+"<small>kg</small>";
+  document.getElementById("rmBP").innerHTML=fmtKg(settings.rm.BP)+"<small>kg</small>";
+  document.getElementById("rmDL").innerHTML=fmtKg(settings.rm.DL)+"<small>kg</small>";
+}
+function renderWeeks(){
+  const sc=document.getElementById("weekScroll"); sc.innerHTML="";
+  PROGRAM.forEach((wk,i)=>{
+    const b=document.createElement("button");
+    b.className="wchip"+(i===pos.w?" active":"");
+    b.innerHTML=wk.label+(wk.deload?'<span class="dl">DELOAD</span>':wk.max?'<span class="dl">測定週</span>':'');
+    if(weekComplete(i))b.innerHTML+='<span class="done-dot">✓</span>';
+    b.onclick=()=>{pos.w=i; if(pos.d>=PROGRAM[i].days.length)pos.d=0; save(LS_POS,pos); renderMenu();};
+    sc.appendChild(b);
+  });
+  const act=sc.querySelector(".wchip.active");
+  if(act)act.scrollIntoView({inline:"center",block:"nearest"});
+  document.getElementById("deloadBand").style.display=PROGRAM[pos.w].deload?"block":"none";
+}
+function renderDayTabs(){
+  const dt=document.getElementById("dayTabs"); dt.innerHTML="";
+  const wk=PROGRAM[pos.w];
+  wk.days.forEach((_,d)=>{
+    const b=document.createElement("button");
+    const name=(wk.max&&d===2)?"MAX測定":"Day"+(d+1);
+    b.className="dtab"+(d===pos.d?" active":"");
+    b.innerHTML=name+(dayComplete(pos.w,d)?'<span class="chk">✓</span>':'');
+    b.onclick=()=>{pos.d=d; save(LS_POS,pos); renderMenu();};
+    dt.appendChild(b);
+  });
+}
+function renderMenu(){
+  renderWeeks(); renderDayTabs();
+  const body=document.getElementById("menuBody"); body.innerHTML="";
+  const wk=PROGRAM[pos.w], exs=wk.days[pos.d];
+  const dlog=logs[logKey()]||{ex:{}};
+
+  /* ウォームアップ */
+  const wlbl=document.createElement("div"); wlbl.className="section-label"; wlbl.textContent="WARM UP(毎回共通)";
+  body.appendChild(wlbl);
+  const wc=document.createElement("div"); wc.className="card";
+  WARMUP.forEach(w=>{
+    wc.innerHTML+=`<div class="wu-row"><div class="wu-info"><div class="n">${w.n}</div><div class="m">${w.m}</div></div><div class="wu-rs num">${w.r}回 × ${w.s}set</div></div>`;
+  });
+  body.appendChild(wc);
+
+  /* メイン種目 */
+  const mlbl=document.createElement("div"); mlbl.className="section-label";
+  mlbl.textContent=wk.label+((wk.max&&pos.d===2)?" — MAX測定":" — DAY"+(pos.d+1));
+  body.appendChild(mlbl);
+
+  exs.forEach((ex,i)=>{
+    const el=dlog.ex[i]||{sets:[]};
+    const doneCnt=el.sets.filter(s=>s&&s.done).length;
+    const card=document.createElement("div");
+    card.className="card"+(doneCnt>=ex.s?" completed":"");
+
+    let badge, tkg=targetKg(ex);
+    if(ex.pct)badge=`<span class="badge pct">${Math.round(ex.pct*1000)/10}% 1RM</span>`;
+    else if(ex.rpe)badge=`<span class="badge rpe">RPE ${ex.rpe}</span>`;
+    else badge=`<span class="badge free">自由記録</span>`;
+
+    let head=`<div class="card-head">
+      <div><div class="ex-name">${ex.n}</div>${ex.d?`<div class="ex-detail">${ex.d}</div>`:""}</div>
+      <div class="target">
+        <div class="rs num">${ex.r}<small>回</small> × ${ex.s}<small>set</small></div>
+        ${badge}
+        ${tkg?`<div class="tkg num">目安 ${fmtKg(tkg)}<small>kg</small></div>`:""}
+      </div></div>`;
+    card.innerHTML=head;
+    if(ex.m)card.innerHTML+=`<div class="ex-memo">📝 ${ex.m}</div>`;
+
+    /* セット行 */
+    const sets=document.createElement("div"); sets.className="sets";
+    sets.innerHTML=`<div class="sets-header"><span>SET</span><span>KG</span><span>REPS</span><span>RPE</span><span>✓</span></div>`;
+    for(let s=0;s<ex.s;s++){
+      const sl=el.sets[s]||{};
+      const row=document.createElement("div"); row.className="set-row";
+      row.innerHTML=`<div class="sn num">${s+1}</div>
+        <input type="number" inputmode="decimal" step="2.5" placeholder="${tkg?fmtKg(tkg):"kg"}" value="${sl.w??""}" data-f="w">
+        <input type="number" inputmode="numeric" placeholder="${ex.r}" value="${sl.r??""}" data-f="r">
+        <input type="number" inputmode="decimal" step="0.5" placeholder="${ex.rpe??"-"}" value="${sl.rpe??""}" data-f="rpe">
+        <button class="setchk num ${sl.done?"on":""}">${sl.done?"✓":s+1}</button>`;
+      row.querySelectorAll("input").forEach(inp=>{
+        inp.onchange=()=>saveSet(i,s,row,ex,false);
+      });
+      row.querySelector(".setchk").onclick=()=>{
+        const nowDone=!(el.sets[s]&&el.sets[s].done);
+        saveSet(i,s,row,ex,nowDone);
+        if(nowDone&&settings.autoTimer)startTimer(settings.restSec);
+        renderMenu();
+      };
+      sets.appendChild(row);
+    }
+    card.appendChild(sets);
+
+    /* e1RM表示 */
+    const best=bestE1RM(el,ex);
+    if(best){
+      const line=document.createElement("div"); line.className="e1rm-line";
+      line.innerHTML=`今日の推定1RM(e1RM): <b class="num">${best}kg</b>`;
+      card.appendChild(line);
+    }
+    body.appendChild(card);
+  });
+}
+function saveSet(exIdx,setIdx,row,ex,done){
+  const dlog=ensureDayLog();
+  if(!dlog.ex[exIdx])dlog.ex[exIdx]={sets:[]};
+  const w=parseFloat(row.querySelector('[data-f=w]').value)||null;
+  const r=parseInt(row.querySelector('[data-f=r]').value)||null;
+  const rpe=parseFloat(row.querySelector('[data-f=rpe]').value)||null;
+  const prev=dlog.ex[exIdx].sets[setIdx]||{};
+  dlog.ex[exIdx].sets[setIdx]={
+    w:w??(done?targetKg(ex):null), r:r??(done?ex.r:null), rpe:rpe??(done?(ex.rpe||null):null),
+    done:done!==false?(done||prev.done||false):prev.done||false
+  };
+  if(done)dlog.ex[exIdx].sets[setIdx].done=true;
+  if(done===false&&prev.done)dlog.ex[exIdx].sets[setIdx].done=false;
+  if(!dlog.date)dlog.date=new Date().toISOString().slice(0,10);
+  dlog.lastTs=Date.now();
+  save(LS_LOG,logs);
+}
+function bestE1RM(exLog,ex){
+  if(!exLog||!exLog.sets)return null;
+  let best=null;
+  exLog.sets.forEach(s=>{
+    if(!s||!s.done)return;
+    const e=calcE1RM(s.w,s.r,s.rpe||ex.rpe||10);
+    if(e&&(!best||e>best))best=e;
+  });
+  return best;
+}
+
+/* ================= タイマー ================= */
+let tRemain=0,tInt=null;
+const tDisp=document.getElementById("timerDisp");
+function fmtT(s){return String(Math.floor(s/60)).padStart(1,"0")+":"+String(s%60).padStart(2,"0");}
+function startTimer(sec){
+  stopTimer(false); tRemain=sec;
+  tDisp.textContent=fmtT(tRemain); tDisp.classList.add("running");
+  tInt=setInterval(()=>{
+    tRemain--;
+    if(tRemain<=0){stopTimer(true); return;}
+    tDisp.textContent=fmtT(tRemain);
+  },1000);
+}
+function stopTimer(finished){
+  if(tInt){clearInterval(tInt); tInt=null;}
+  tDisp.classList.remove("running");
+  if(finished){
+    tDisp.textContent="0:00";
+    beep(); if(navigator.vibrate)navigator.vibrate([300,120,300,120,500]);
+    toast("⏰ 休憩終了!次のセットへ");
+    setTimeout(()=>{if(!tInt)tDisp.textContent="--:--";},3000);
+  }else{
+    tDisp.textContent="--:--";
+  }
+}
+function beep(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,.25,.5].forEach(t=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="square"; o.frequency.value=880;
+      g.gain.setValueAtTime(.28,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.2);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.22);
+    });
+  }catch(e){}
+}
+document.getElementById("tStart").onclick=()=>startTimer(settings.restSec);
+document.getElementById("tStop").onclick=()=>stopTimer(false);
+document.querySelectorAll(".tbtn[data-sec]").forEach(b=>{
+  b.onclick=()=>startTimer(parseInt(b.dataset.sec));
+});
+
+/* ================= 履歴 ================= */
+function renderHist(){
+  const body=document.getElementById("histBody"); body.innerHTML="";
+
+  /* e1RM推移チャート */
+  const series={SQ:[],BP:[],DL:[]};
+  const entries=[];
+  Object.keys(logs).forEach(k=>{
+    const [wid,dstr]=k.split("|"); const wIdx=PROGRAM.findIndex(p=>p.id===wid);
+    if(wIdx<0)return;
+    const d=parseInt(dstr.slice(1))-1; const l=logs[k];
+    if(!l.date)return;
+    entries.push({k,wIdx,d,l});
+    PROGRAM[wIdx].days[d].forEach((ex,i)=>{
+      if(!ex.lift)return;
+      const e=bestE1RM(l.ex[i],ex);
+      if(e)series[ex.lift].push({x:wIdx+d/3,y:e,date:l.date});
+    });
+  });
+  Object.values(series).forEach(a=>a.sort((p,q)=>p.x-q.x));
+
+  const hasData=series.SQ.length||series.BP.length||series.DL.length;
+  const cc=document.createElement("div"); cc.className="hist-chart-card";
+  cc.innerHTML=`<h3>推定1RM(e1RM)の推移</h3>`;
+  if(hasData){
+    cc.innerHTML+=chartSVG(series);
+    cc.innerHTML+=`<div class="legend"><span><i style="background:#D7263D"></i>SQ</span><span><i style="background:#1B1B1F"></i>BP</span><span><i style="background:#2563EB"></i>DL</span></div>`;
+  }else{
+    cc.innerHTML+=`<div class="empty" style="padding:20px">メイン種目のセットを記録するとグラフが表示されます</div>`;
+  }
+  body.appendChild(cc);
+
+  /* セッション一覧 */
+  if(!entries.length){
+    body.innerHTML+=`<div class="empty">まだ記録がありません。<br>メニュー画面でセットにチェックを入れると履歴が残ります💪</div>`;
+    return;
+  }
+  entries.sort((a,b)=>(b.l.lastTs||0)-(a.l.lastTs||0));
+  entries.forEach(en=>{
+    const wk=PROGRAM[en.wIdx];
+    const div=document.createElement("div"); div.className="hist-day";
+    const dayName=(wk.max&&en.d===2)?"MAX測定":"Day"+(en.d+1);
+    div.innerHTML=`<div class="hist-day-head"><span class="d">${en.l.date}</span><span class="wk">${wk.label} ${dayName}</span></div>`;
+    wk.days[en.d].forEach((ex,i)=>{
+      const el=en.l.ex[i]; if(!el)return;
+      const done=el.sets.filter(s=>s&&s.done);
+      if(!done.length)return;
+      const setsTxt=done.map(s=>`${s.w?fmtKg(s.w):"-"}kg×${s.r||"-"}`).join(" / ");
+      const e=bestE1RM(el,ex);
+      div.innerHTML+=`<div class="hist-ex"><span class="n">${ex.n}</span><br><span class="s num">${setsTxt}</span>${e?` <span class="e num">e1RM ${e}kg</span>`:""}</div>`;
+    });
+    body.appendChild(div);
+  });
+}
+function chartSVG(series){
+  const W=320,H=150,P=28;
+  let all=[...series.SQ,...series.BP,...series.DL];
+  const ys=all.map(p=>p.y), xs=all.map(p=>p.x);
+  const yMin=Math.min(...ys)-5, yMax=Math.max(...ys)+5;
+  const xMin=Math.min(...xs), xMax=Math.max(...xs)+.01;
+  const X=x=>P+(x-xMin)/(xMax-xMin)*(W-P-8);
+  const Y=y=>H-18-(y-yMin)/(yMax-yMin)*(H-30);
+  function path(a,color){
+    if(!a.length)return"";
+    let d=a.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");
+    let dots=a.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3.2" fill="${color}"/>`).join("");
+    return`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`+dots;
+  }
+  const gy=[yMin,(yMin+yMax)/2,yMax].map(v=>
+    `<line x1="${P}" y1="${Y(v)}" x2="${W-6}" y2="${Y(v)}" stroke="#EEE" stroke-width="1"/><text x="2" y="${Y(v)+4}" font-size="9" fill="#9CA3AF">${Math.round(v)}</text>`).join("");
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${gy}${path(series.DL,"#2563EB")}${path(series.SQ,"#D7263D")}${path(series.BP,"#1B1B1F")}</svg>`;
+}
+
+/* ================= 設定 ================= */
+function renderSettings(){
+  document.getElementById("inRmSQ").value=settings.rm.SQ;
+  document.getElementById("inRmBP").value=settings.rm.BP;
+  document.getElementById("inRmDL").value=settings.rm.DL;
+  document.getElementById("inRest").value=settings.restSec;
+  document.getElementById("inAuto").checked=settings.autoTimer;
+}
+["inRmSQ","inRmBP","inRmDL"].forEach((id,i)=>{
+  document.getElementById(id).onchange=e=>{
+    const v=parseFloat(e.target.value);
+    if(v>0){settings.rm[["SQ","BP","DL"][i]]=v; save(LS_SET,settings); renderHeader(); toast("1RMを更新しました(%目安重量に反映)");}
+  };
+});
+document.getElementById("inRest").onchange=e=>{
+  const v=parseInt(e.target.value);
+  if(v>0){settings.restSec=v; save(LS_SET,settings); toast("休憩時間を"+v+"秒に設定");}
+};
+document.getElementById("inAuto").onchange=e=>{
+  settings.autoTimer=e.target.checked; save(LS_SET,settings);
+};
+document.getElementById("btnReset").onclick=()=>{
+  if(confirm("全ての記録データを削除します。よろしいですか?")&&confirm("本当に削除しますか?この操作は取り消せません。")){
+    logs={}; save(LS_LOG,logs); toast("記録を削除しました"); renderMenu();
+  }
+};
+
+/* ================= ナビ ================= */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view"+b.dataset.view).classList.add("active");
+    if(b.dataset.view==="Hist")renderHist();
+    if(b.dataset.view==="Set")renderSettings();
+    if(b.dataset.view==="Menu")renderMenu();
+    window.scrollTo(0,0);
+  };
+});
+
+/* ================= 初期化 ================= */
+renderHeader(); renderMenu();
+</script>
+</body>
+</html>
